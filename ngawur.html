@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Currency Converter</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #ffffff; 
+      transition: background 0.5s, color 0.5s;
+
+    }
+
+    .bungkus {
+      margin: 0;
+      display: flex;   
+      justify-content: center;
+      align-items: center;
+      height: 90vh;
+    }
+
+    .container {
+       background: #ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0px 10px 20px 5px #0367e1;
+      width: 320px;
+      text-align: center;
+      transition: transform 0.5s ease;
+    }
+
+    .container:hover {
+        transform: scale(1.02);
+    }
+
+    .warna {
+    transition: transform 0.5s ease;
+    }
+    .warna:hover {
+    transform: scale(1.1);
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      margin-bottom: 5px;
+      font-weight: bold;
+      text-align: left;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      border: 1px solid #cccccc;
+      font-size: 16px;
+    }
+
+    .ganti {
+       background: linear-gradient(to right, #f7ff1c, #f80b0b);
+      color: white;
+      border: none;
+      padding: 12px;
+      width: 100%;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .ganti:hover {
+      background: linear-gradient(to right, #bcc210, #c60808);
+    }
+
+    .result {
+      margin-top: 20px;
+      font-size: 18px;
+      color: #2c3e50;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+     <button class="warna" onclick="gantiWarna ()">🌙</button>
+    <div class="bungkus">
+        <div class="container">
+            <h2>Currency Converter</h2>
+        
+            <label for="amount">Jumlah</label>
+            <input type="number" id="amount" placeholder="Masukkan Angka">
+        
+            <label for="from">Dari</label>
+            <select id="from">
+                <option value="USD">Dollar Amerika (USD)</option>
+                <option value="EUR">Euro (EUR)</option>
+                <option value="SAR">Riyal Saudi Arabia (SAR)</option>
+                <option value="GBP">Poundsterling Inggris (GBP)</option>
+                <option value="AUD">Dollar Australia (AUD)</option>
+                <option value="SGD">Dollar Singapore (SGD)</option>
+            </select>
+        
+            <label for="to">Ke</label>
+            <select id="to">
+                <option value="IDR">Rupiah Indonesia (IDR)</option>
+                <option value="EUR">Euro (EUR)</option>
+                <option value="SAR">Riyal Saudi Arabia (SAR)</option>
+                <option value="GBP">Poundsterling Inggris (GBP)</option>
+                <option value="AUD">Dollar Australia (AUD)</option>
+                <option value="SGD">Dollar Singapore (SGD)</option>
+            </select>
+        
+            <button class="ganti" onclick="convertCurrency()">Convert</button>
+        
+            <div class="result" id="result">Hasil konversi akan muncul di sini...</div>
+        </div>
+    </div>
+  
+
+  <script>
+    const warna = document.querySelector('.warna')
+    const body = document.body;
+
+        function gantiWarna() {
+            if (body.style.background === "black") {
+                body.style.background = "white";
+                warna.textContent = '🌙'
+                warna.style.color = '#000'
+                warna.style.background = '#fff'
+            } else {
+                body.style.background = "black";
+                warna.textContent = '☀️'
+                warna.style.color = '#E7E8E9'
+                warna.style.background = '#000'
+            }
+        }
+
+
+    async function convertCurrency() {
+      const amount = document.getElementById("amount").value;
+      const from = document.getElementById("from").value;
+      const to = document.getElementById("to").value;
+
+      const url = `https://currency-conversion-and-exchange-rates.p.rapidapi.com/latest?base=${from}&symbols=${to}`;
+
+      const options = {
+        method: "GET",
+        headers: {
+          "x-rapidapi-key": "d008b370ffmsh2855c375b2a84a6p18d233jsndf6e124ccd9a",
+          "x-rapidapi-host": "currency-conversion-and-exchange-rates.p.rapidapi.com"
+        }
+      };
+
+      try {
+        const response = await fetch(url, options);
+        const data = await response.json();
+        console.log(data);
+
+        if (data.success) {
+          const rate = data.rates[to];
+          const converted = (amount * rate).toFixed(2);
+          document.getElementById("result").innerText = `${amount} ${from} = ${converted} ${to}`;
+        } else {
+          document.getElementById("result").innerText = "Gagal mengambil data kurs.";
+        }
+      } catch (err) {
+        console.error(err);
+        document.getElementById("result").innerText = "Terjadi error saat konversi.";
+      }
+    }
+  </script>
+</body>
+</html>
